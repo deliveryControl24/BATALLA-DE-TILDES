@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Batalla de Tildes ⚔️</title>
+
+<!-- Fuente gamer -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg1:#0f1225;
+  --bg2:#1a1f3b;
+  --card:#0b0f22cc;
+  --primary:#7c5cff;
+  --primary-2:#43e7fe;
+  --ok:#37ff9a;
+  --bad:#ff4d6d;
+  --text:#e8e8ff;
+  --muted:#a7a7c9;
+  --gold:#ffcc00;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; color:var(--text);
+  font-family: 'Orbitron', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: radial-gradient(1200px 600px at 20% -10%, #3041ff22, transparent 70%),
+              radial-gradient(900px 500px at 110% 10%, #43e7fe22, transparent 70%),
+              linear-gradient(135deg,var(--bg1),var(--bg2));
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+
+/* Tarjeta principal */
+.app{
+  width: min(920px, 95vw);
+  background: linear-gradient(180deg, #0b0f22aa, #0b0f22ee);
+  border: 1px solid #ffffff22;
+  border-radius: 24px;
+  box-shadow: 0 20px 60px #00000088, inset 0 0 40px #7c5cff22;
+  overflow: hidden; position:relative;
+}
+
+/* Header con glow */
+.header{
+  padding:22px 22px 12px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid #ffffff14;
+  background: linear-gradient(90deg, #7c5cff11, #43e7fe11);
+}
+.logo{
+  font-weight:800; letter-spacing:1px; font-size:clamp(18px,4vw,24px);
+  text-shadow:0 0 18px #7c5cff66, 0 0 30px #43e7fe44;
+}
+.badge{
+  font-size:12px; color:var(--muted); opacity:.9;
+}
+
+/* Secciones */
+.screen{ display:none; padding:28px; }
+.screen.active{ display:block; animation:fadeIn .35s ease }
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)}
+}
+
+/* Botones */
+.btn{
+  --glow: drop-shadow(0 0 10px #7c5cff88) drop-shadow(0 0 20px #43e7fe55);
+  background: linear-gradient(135deg, #7c5cff, #43e7fe);
+  border:none; color:#0a0a13; font-weight:800; letter-spacing:.2px;
+  padding:14px 20px; border-radius:14px; cursor:pointer;
+  transition: transform .12s ease, filter .2s ease, box-shadow .2s ease;
+  filter: var(--glow); box-shadow: inset 0 -3px 0 #00000033;
+}
+.btn:hover{ transform: translateY(-2px) scale(1.02) }
+.btn:active{ transform: translateY(0) scale(.99) }
+
+.btn-ghost{
+  background: transparent; color:var(--text); border:1px solid #ffffff2a;
+  padding:12px 16px; border-radius:12px; cursor:pointer;
+}
+.row{ display:flex; gap:12px; flex-wrap:wrap }
+
+/* Tarjeta de palabra */
+.card{
+  background: var(--card);
+  border:1px solid #ffffff18;
+  border-radius:18px; padding:22px;
+  box-shadow: 0 10px 30px #00000066, inset 0 0 40px #7c5cff11;
+}
+
+/* Palabra */
+.word{
+  font-size: clamp(28px, 6vw, 44px);
+  font-weight:800; text-align:center; letter-spacing:1px;
+  margin:12px 0 6px;
+  text-shadow: 0 0 24px #43e7fe33;
+}
+
+/* Opciones */
+.options{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px; margin-top:16px }
+.opt{
+  background: linear-gradient(180deg,#141a3a,#0f1430);
+  border:1px solid #ffffff22; color:var(--text);
+  padding:16px 10px; border-radius:12px; cursor:pointer;
+  font-weight:700; letter-spacing:.3px;
+  transition: transform .1s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.opt:hover{ transform: translateY(-2px); border-color:#7c5cffaa; box-shadow:0 0 0 3px #7c5cff22 inset }
+.opt.correct{ border-color: #00ffaa; box-shadow:0 0 0 3px #00ffaa33 inset; color:#00ffaa }
+.opt.wrong{ border-color: #ff4d6d; box-shadow:0 0 0 3px #ff4d6d33 inset; color:#ff6b81 }
+
+/* HUD */
+.hud{ display:flex; gap:14px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:18px }
+.hud .box{
+  flex:1; min-width:220px; background:#090d20aa; border:1px solid #ffffff14;
+  padding:14px; border-radius:14px; display:flex; align-items:center; gap:12px; justify-content:space-between;
+}
+.hud .title{ color:var(--muted); font-size:12px; letter-spacing:.5px }
+
+/* Vidas */
+.hearts{ display:flex; gap:6px; align-items:center }
+.heart{
+  width:22px; height:22px; border-radius:6px;
+  background: radial-gradient(circle at 30% 30%, #ff98aa, #ff4d6d);
+  box-shadow: inset 0 -3px 0 #00000033, 0 0 12px #ff4d6d66;
+  opacity:.35;
+}
+.heart.live{ opacity:1 }
+
+/* Barra de progreso puntos */
+.progress{
+  position:relative; height:10px; background:#0a0e24; border:1px solid #ffffff1a; border-radius:999px; overflow:hidden; width:100%;
+}
+.progress > span{
+  position:absolute; left:0; top:0; bottom:0; width:0%;
+  background: linear-gradient(90deg, #43e7fe, #7c5cff);
+  box-shadow: 0 0 18px #43e7feaa;
+}
+
+/* Temporizador circular */
+.timer{
+  width:54px; height:54px; border-radius:50%;
+  background:
+    conic-gradient(#43e7fe var(--deg,360deg), #233 0);
+  display:grid; place-items:center; font-weight:800; font-size:14px;
+  border:1px solid #ffffff22; box-shadow: inset 0 0 18px #43e7fe22;
+}
+
+/* Mensaje */
+#mensaje{ min-height:28px; text-align:center; font-weight:800; margin-top:10px }
+.ok{ color:var(--ok); text-shadow:0 0 18px #00ffaa55 }
+.bad{ color:var(--bad); text-shadow:0 0 18px #ff4d6d55 }
+
+/* Footer */
+.footer{
+  padding:14px 22px; border-top:1px solid #ffffff14; color:var(--muted);
+  display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:12px;
+}
+
+/* Confetti canvas */
+#fx{ position:absolute; inset:0; pointer-events:none }
+
+/* Responsivo */
+@media (max-width:540px){
+  .options{ grid-template-columns: 1fr }
+  .hud .box{ min-width:unset }
+}
+</style>
+</head>
+<body>
+
+<main class="app">
+  <canvas id="fx"></canvas>
+
+  <header class="header">
+    <div class="logo">⚔️ Batalla de Tildes</div>
+    <div class="badge">Aguda • Grave • Esdrújula</div>
+  </header>
+
+  <!-- MENÚ -->
+  <section id="menu" class="screen active">
+    <div class="card" style="text-align:center">
+      <h2 style="margin:6px 0 14px">Elige el modo</h2>
+      <p style="color:var(--muted); margin:0 0 18px">Compitan por turnos. 3 vidas cada uno. 10 segundos por turno.</p>
+      <div class="row" style="justify-content:center">
+        <button class="btn" id="startBtn">🎮 Competencia rápida (2 jugadores)</button>
+        <button class="btn-ghost" id="howBtn">ℹ️ ¿Cómo jugar?</button>
+      </div>
+      <div id="how" class="card" style="margin-top:14px; display:none">
+        <ol style="margin:0; padding-left:18px; line-height:1.6; color:var(--muted)">
+          <li>Se muestra una palabra sin tilde. Decide si es <strong>aguda</strong>, <strong>grave</strong> o <strong>esdrújula</strong>.</li>
+          <li>Tienes <strong>10s</strong> por turno. Si no respondes, pierdes una vida.</li>
+          <li>Acierto: +1 punto ✅ | Error o tiempo: -1 vida ❌</li>
+          <li>Gana quien tenga más puntos cuando se acaben las palabras o se quede sin vidas el rival.</li>
+          <li>Atajos: <kbd>A</kbd> aguda • <kbd>G</kbd> grave • <kbd>E</kbd> esdrújula</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="game" class="screen">
+    <div class="hud">
+      <div class="box">
+        <div>
+          <div class="title">Jugador 1</div>
+          <div id="p1name" style="font-weight:800">Jugador 1</div>
+        </div>
+        <div class="hearts" id="p1hearts"></div>
+      </div>
+      <div class="box" style="flex:0 0 140px; justify-content:center; gap:12px">
+        <div class="timer" id="timer">10</div>
+        <div>
+          <div class="title">Turno</div>
+          <div id="turn" style="font-weight:800">Jugador 1</div>
+        </div>
+      </div>
+      <div class="box">
+        <div>
+          <div class="title">Jugador 2</div>
+          <div id="p2name" style="font-weight:800">Jugador 2</div>
+        </div>
+        <div class="hearts" id="p2hearts"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title" style="text-align:center; margin-bottom:6px; color:var(--muted)">
+        Ronda <span id="round">1</span> • Palabra <span id="count">1</span>/<span id="total">10</span>
+      </div>
+      <div class="word" id="word">computadora</div>
+      <div class="options" id="options"></div>
+
+      <div style="margin-top:14px; display:flex; gap:10px; align-items:center">
+        <div class="title" style="min-width:68px">Puntos</div>
+        <div class="progress"><span id="pbar"></span></div>
+        <div style="font-weight:800" id="score">0 – 0</div>
+      </div>
+
+      <div id="mensaje"></div>
+    </div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="result" class="screen">
+    <div class="card" style="text-align:center">
+      <h2 style="margin:8px 0 6px">🏆 Resultado final</h2>
+      <div id="summary" style="margin:6px 0 12px; color:var(--muted)"></div>
+
+      <div class="row" style="justify-content:center">
+        <button class="btn" id="againBtn">🔄 Jugar de nuevo</button>
+        <button class="btn-ghost" id="menuBtn">🏠 Menú principal</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>Consejo: piensa en la sílaba tónica 👉 última = aguda • penúltima = grave • antepenúltima = esdrújula</div>
+    <div id="footerHint">Atajos: A / G / E</div>
+  </footer>
+</main>
+
+<!-- Música local -->
+<audio id="bgm" preload="auto" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* ======================= DATOS ======================= */
+const PALABRAS = [
+  {texto:"camion", tipo:"aguda"},
+  {texto:"telefono", tipo:"esdrujula"},
+  {texto:"casa", tipo:"grave"},
+  {texto:"corazon", tipo:"aguda"},
+  {texto:"murcielago", tipo:"esdrujula"},
+  {texto:"lapiz", tipo:"aguda"},
+  {texto:"zapato", tipo:"grave"},
+  {texto:"examen", tipo:"grave"},
+  {texto:"arbol", tipo:"grave"},
+  {texto:"computadora", tipo:"grave"},
+  // Puedes agregar más aquí
+];
+
+const TIPOS = ["aguda","grave","esdrujula"];
+const TURN_TIME = 10; // segundos por turno
+const MAX_LIVES = 3;
+
+/* ======================= ESTADO ======================= */
+let players = [
+  { nombre:"Jugador 1", vidas:MAX_LIVES, puntos:0 },
+  { nombre:"Jugador 2", vidas:MAX_LIVES, puntos:0 },
+];
+let turno = 0; // 0 o 1
+let usadas = [];
+let actual = null;
+let timerId = null;
+let timeLeft = TURN_TIME;
+let ronda = 1;
+
+/* ======================= UI ELEM ======================= */
+const $ = sel => document.querySelector(sel);
+const menuScr = $("#menu"), gameScr = $("#game"), resScr = $("#result");
+const p1name = $("#p1name"), p2name = $("#p2name");
+const p1hearts = $("#p1hearts"), p2hearts = $("#p2hearts");
+const wordEl = $("#word"), optionsEl = $("#options");
+const msgEl = $("#mensaje");
+const turnEl = $("#turn"), timerEl = $("#timer");
+const roundEl = $("#round"), countEl = $("#count"), totalEl = $("#total");
+const scoreEl = $("#score"), pbar = $("#pbar");
+const summaryEl = $("#summary");
+const fx = document.getElementById("fx");
+const bgm = document.getElementById("bgm");
+
+/* ======================= HELPERS ======================= */
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]] } return arr }
+function pickWord(){
+  if(usadas.length === PALABRAS.length) return null;
+  let c; do{ c = PALABRAS[Math.floor(Math.random()*PALABRAS.length)] }while(usadas.includes(c.texto));
+  usadas.push(c.texto); return c;
+}
+
+function setScreen(which){
+  [menuScr, gameScr, resScr].forEach(s => s.classList.remove("active"));
+  which.classList.add("active");
+}
+
+function renderHearts(container, lives){
+  container.innerHTML = "";
+  for(let i=0;i<MAX_LIVES;i++){
+    const h = document.createElement("div");
+    h.className = "heart" + (i < lives ? " live" : "");
+    container.appendChild(h);
+  }
+}
+function updateHUD(){
+  p1name.textContent = players[0].nombre;
+  p2name.textContent = players[1].nombre;
+  renderHearts(p1hearts, players[0].vidas);
+  renderHearts(p2hearts, players[1].vidas);
+  turnEl.textContent = players[turno].nombre;
+  scoreEl.textContent = `${players[0].puntos} – ${players[1].puntos}`;
+  const maxPts = Math.max(1, players[0].puntos + players[1].puntos);
+  const pct = Math.min(100, 50 + (players[0].puntos - players[1].puntos) * 50 / Math.max(1, maxPts));
+  pbar.style.width = `${pct}%`;
+}
+
+function renderWord(){
+  if(!actual){ endGame(); return; }
+  wordEl.textContent = actual.texto;
+  optionsEl.innerHTML = "";
+  TIPOS.forEach(t=>{
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = t.toUpperCase();
+    b.onclick = ()=>answer(t, b);
+    optionsEl.appendChild(b);
+  });
+  msgEl.textContent = "";
+}
+
+function startTimer(){
+  stopTimer();
+  timeLeft = TURN_TIME; drawTimer();
+  timerId = setInterval(()=>{
+    timeLeft--; drawTimer();
+    if(timeLeft <= 0){
+      stopTimer();
+      timeOut();
+    }
+  }, 1000);
+}
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null } }
+function drawTimer(){
+  timerEl.textContent = timeLeft;
+  const deg = (timeLeft / TURN_TIME) * 360;
+  timerEl.style.setProperty("--deg", `${deg}deg`);
+}
+
+function nextTurn(){
+  // ¿alguien sin vidas?
+  if(players[0].vidas<=0 || players[1].vidas<=0){ endGame(); return; }
+  actual = pickWord();
+  if(!actual){ endGame(); return; }
+  roundEl.textContent = ronda++;
+  countEl.textContent = usadas.length;
+  totalEl.textContent = PALABRAS.length;
+  updateHUD();
+  renderWord();
+  startTimer();
+}
+
+function flash(el, cls){
+  el.classList.remove("ok","bad");
+  void el.offsetWidth; // reflow para reiniciar animación
+  el.classList.add(cls);
+}
+
+function answer(chosen, btn){
+  if(!actual) return;
+  stopTimer();
+
+  // Desactivar botones
+  [...optionsEl.children].forEach(b=>b.disabled=true);
+
+  const correct = (chosen === actual.tipo);
+  [...optionsEl.children].forEach(b=>{
+    const is = b.textContent.toLowerCase() === actual.tipo;
+    if(is) b.classList.add("correct");
+  });
+  if(!correct) btn && btn.classList.add("wrong");
+
+  if(correct){
+    players[turno].puntos++;
+    msgEl.textContent = "✅ ¡Correcto!";
+    flash(msgEl, "ok");
+    beep(true);
+  }else{
+    players[turno].vidas--;
+    msgEl.textContent = "❌ Incorrecto";
+    flash(msgEl, "bad");
+    beep(false);
+  }
+
+  updateHUD();
+
+  setTimeout(()=>{
+    turno = (turno+1)%2;
+    nextTurn();
+  }, 900);
+}
+
+function timeOut(){
+  // No respuesta: pierde vida
+  players[turno].vidas--;
+  updateHUD();
+  msgEl.textContent = "⏳ Tiempo agotado";
+  flash(msgEl, "bad");
+  beep(false);
+  // Mostrar correcta
+  [...optionsEl.children].forEach(b=>{
+    const is = b.textContent.toLowerCase() === actual.tipo;
+    if(is) b.classList.add("correct");
+    b.disabled = true;
+  });
+  setTimeout(()=>{
+    turno = (turno+1)%2;
+    nextTurn();
+  }, 900);
+}
+
+function endGame(){
+  stopTimer();
+  setScreen(resScr);
+  const [a,b] = players;
+  const ganador = a.puntos===b.puntos ? "🤝 ¡Empate!" : (a.puntos>b.puntos?a.nombre:b.nombre);
+  summaryEl.innerHTML = `
+    <div style="margin-bottom:10px; font-size:18px">${ganador}</div>
+    <div class="row" style="justify-content:center">
+      <div class="card" style="min-width:220px">
+        <div class="title">Marcador</div>
+        <div style="font-weight:800; font-size:22px; margin-top:6px">${a.nombre}: ${a.puntos} • ${b.nombre}: ${b.puntos}</div>
+      </div>
+      <div class="card" style="min-width:220px">
+        <div class="title">Palabras jugadas</div>
+        <div style="font-weight:800; font-size:22px; margin-top:6px">${usadas.length}/${PALABRAS.length}</div>
+      </div>
+    </div>
+  `;
+  if(a.puntos!==b.puntos) confetti();
+}
+
+/* ====== Inicio / Reinicio ====== */
+function startGame(){
+  // Nombres
+  const n1 = prompt("Nombre del Jugador 1:") || "Jugador 1";
+  const n2 = prompt("Nombre del Jugador 2:") || "Jugador 2";
+  players = [
+    { nombre:n1, vidas:MAX_LIVES, puntos:0 },
+    { nombre:n2, vidas:MAX_LIVES, puntos:0 },
+  ];
+  turno = 0; usadas = []; ronda = 1;
+  totalEl.textContent = PALABRAS.length;
+  updateHUD();
+  actual = pickWord();
+  setScreen(gameScr);
+  renderWord();
+  startTimer();
+
+  // Música: se inicia tras interacción del usuario
+  bgm.volume = 0.7;
+  bgm.play().catch(()=>{/*silencio si el navegador no permite*/});
+}
+
+function resetToMenu(){
+  stopTimer();
+  setScreen(menuScr);
+}
+
+document.getElementById("startBtn").onclick = startGame;
+document.getElementById("againBtn").onclick = startGame;
+document.getElementById("menuBtn").onclick = resetToMenu;
+
+document.getElementById("howBtn").onclick = ()=>{
+  const x = document.getElementById("how");
+  x.style.display = x.style.display === "none" ? "block" : "none";
+};
+
+/* ====== Atajos de teclado ====== */
+window.addEventListener("keydown", (e)=>{
+  if(!gameScr.classList.contains("active")) return;
+  const k = e.key.toLowerCase();
+  if(k==="a") answer("aguda");
+  if(k==="g") answer("grave");
+  if(k==="e") answer("esdrujula");
+});
+
+/* ====== Beeps sin archivos (WebAudio) ====== */
+let audioCtx;
+function beep(ok=true){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "square";
+    o.frequency.value = ok ? 880 : 220;
+    g.gain.value = 0.06;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start();
+    setTimeout(()=>{ o.stop(); }, ok?120:160);
+  }catch(e){}
+}
+
+/* ====== Confetti simple ====== */
+function confetti(){
+  const ctx = fx.getContext("2d");
+  const W = fx.width = fx.clientWidth;
+  const H = fx.height = fx.clientHeight;
+  const N = 160;
+  const parts = Array.from({length:N}, ()=>({
+    x: Math.random()*W,
+    y: -20 - Math.random()*H*0.5,
+    r: 2 + Math.random()*4,
+    c: Math.random()<.5 ? "#43e7fe" : "#7c5cff",
+    v: 1 + Math.random()*3,
+    w: Math.random()*2*Math.PI
+  }));
+  let t=0, id;
+  const draw = ()=>{
+    ctx.clearRect(0,0,W,H);
+    parts.forEach(p=>{
+      p.y += p.v; p.x += Math.sin(p.w + t*0.05)*0.6;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = p.c; ctx.fill();
+    });
+    t++;
+    if(t<220) id = requestAnimationFrame(draw);
+  };
+  cancelAnimationFrame(id); draw();
+}
+
+/* Ajustar canvas al redimensionar */
+new ResizeObserver(()=>{
+  fx.width = fx.clientWidth;
+  fx.height = fx.clientHeight;
+}).observe(document.body);
+</script>
+</body>
+</html>
