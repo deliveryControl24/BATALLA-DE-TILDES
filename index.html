@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -20,6 +21,9 @@
   --text:#e8e8ff;
   --muted:#a7a7c9;
   --gold:#ffcc00;
+  --beginner:#43e7fe;
+  --intermediate:#7c5cff;
+  --advanced:#ff4d6d;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -80,6 +84,82 @@ body{
   background: transparent; color:var(--text); border:1px solid #ffffff2a;
   padding:12px 16px; border-radius:12px; cursor:pointer;
 }
+
+.btn-level {
+  width: 100%; 
+  text-align: left;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  background: linear-gradient(90deg, #141a3a, #0f1430);
+  border: 1px solid #ffffff22;
+  color: var(--text);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-level::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #ffffff11, transparent);
+  transition: left 0.5s ease;
+}
+
+.btn-level:hover::after {
+  left: 100%;
+}
+
+.btn-level.selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 15px var(--primary);
+}
+
+.btn-level.beginner.selected {
+  border-color: var(--beginner);
+  box-shadow: 0 0 15px var(--beginner);
+}
+
+.btn-level.intermediate.selected {
+  border-color: var(--intermediate);
+  box-shadow: 0 0 15px var(--intermediate);
+}
+
+.btn-level.advanced.selected {
+  border-color: var(--advanced);
+  box-shadow: 0 0 15px var(--advanced);
+}
+
+.level-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  margin-left: 8px;
+  text-transform: uppercase;
+}
+
+.level-badge.beginner {
+  background: var(--beginner);
+  color: #0a0a13;
+}
+
+.level-badge.intermediate {
+  background: var(--intermediate);
+  color: white;
+}
+
+.level-badge.advanced {
+  background: var(--advanced);
+  color: white;
+}
+
 .row{ display:flex; gap:12px; flex-wrap:wrap }
 
 /* Tarjeta de palabra */
@@ -153,6 +233,22 @@ body{
 .ok{ color:var(--ok); text-shadow:0 0 18px #00ffaa55 }
 .bad{ color:var(--bad); text-shadow:0 0 18px #ff4d6d55 }
 
+.explanation {
+  background: #090d20aa;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  border-left: 3px solid var(--primary);
+}
+
+.explanation-title {
+  color: var(--primary);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
 /* Footer */
 .footer{
   padding:14px 22px; border-top:1px solid #ffffff14; color:var(--muted);
@@ -162,10 +258,92 @@ body{
 /* Confetti canvas */
 #fx{ position:absolute; inset:0; pointer-events:none }
 
+/* Selector de modo */
+.mode-selector {
+  display: flex;
+  background: #090d20aa;
+  border-radius: 14px;
+  padding: 4px;
+  margin: 16px 0;
+  border: 1px solid #ffffff22;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.mode-btn.active {
+  background: linear-gradient(135deg, #7c5cff, #43e7fe);
+  color: #0a0a13;
+  box-shadow: 0 0 10px #7c5cff88;
+}
+
+/* Selector de jugadores */
+.players-selector {
+  display: flex;
+  background: #090d20aa;
+  border-radius: 14px;
+  padding: 4px;
+  margin: 16px 0;
+  border: 1px solid #ffffff22;
+}
+
+.player-btn {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.player-btn.active {
+  background: linear-gradient(135deg, #7c5cff, #43e7fe);
+  color: #0a0a13;
+  box-shadow: 0 0 10px #7c5cff88;
+}
+
+/* Botón siguiente */
+.next-btn {
+  display: block;
+  margin: 20px auto 0;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #7c5cff, #43e7fe);
+  border: none;
+  border-radius: 12px;
+  color: #0a0a13;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s ease;
+}
+
+.next-btn.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.next-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(124, 92, 255, 0.4);
+}
+
 /* Responsivo */
 @media (max-width:540px){
   .options{ grid-template-columns: 1fr }
   .hud .box{ min-width:unset }
+  .mode-selector, .players-selector { flex-direction: column; }
 }
 </style>
 </head>
@@ -184,10 +362,36 @@ body{
     <div class="card" style="text-align:center">
       <h2 style="margin:6px 0 14px">Elige el modo</h2>
       <p style="color:var(--muted); margin:0 0 18px">Compitan por turnos. 3 vidas cada uno. 10 segundos por turno.</p>
-      <div class="row" style="justify-content:center">
-        <button class="btn" id="startBtn">🎮 Competencia rápida (2 jugadores)</button>
+      
+      <div class="players-selector">
+        <div class="player-btn active" data-players="1">👤 1 Jugador</div>
+        <div class="player-btn" data-players="2">👥 2 Jugadores</div>
+      </div>
+      
+      <div class="mode-selector">
+        <div class="mode-btn active" data-mode="competition">🏆 Competencia</div>
+        <div class="mode-btn" data-mode="practice">📚 Práctica</div>
+      </div>
+      
+      <h3 style="margin: 20px 0 12px; text-align: left;">Nivel de dificultad:</h3>
+      
+      <button class="btn-level beginner selected" data-level="beginner">
+        Principiante <span class="level-badge beginner">Fácil</span>
+      </button>
+      
+      <button class="btn-level intermediate" data-level="intermediate">
+        Intermedio <span class="level-badge intermediate">Medio</span>
+      </button>
+      
+      <button class="btn-level advanced" data-level="advanced">
+        Avanzado <span class="level-badge advanced">Difícil</span>
+      </button>
+      
+      <div class="row" style="justify-content:center; margin-top: 20px">
+        <button class="btn" id="startBtn">🎮 Iniciar Batalla</button>
         <button class="btn-ghost" id="howBtn">ℹ️ ¿Cómo jugar?</button>
       </div>
+      
       <div id="how" class="card" style="margin-top:14px; display:none">
         <ol style="margin:0; padding-left:18px; line-height:1.6; color:var(--muted)">
           <li>Se muestra una palabra sin tilde. Decide si es <strong>aguda</strong>, <strong>grave</strong> o <strong>esdrújula</strong>.</li>
@@ -217,7 +421,7 @@ body{
           <div id="turn" style="font-weight:800">Jugador 1</div>
         </div>
       </div>
-      <div class="box">
+      <div class="box" id="p2box">
         <div>
           <div class="title">Jugador 2</div>
           <div id="p2name" style="font-weight:800">Jugador 2</div>
@@ -228,10 +432,18 @@ body{
 
     <div class="card">
       <div class="title" style="text-align:center; margin-bottom:6px; color:var(--muted)">
-        Ronda <span id="round">1</span> • Palabra <span id="count">1</span>/<span id="total">10</span>
+        Ronda <span id="round">1</span> • Palabra <span id="count">1</span>/<span id="total">20</span>
+        <span id="levelIndicator" class="level-badge beginner">Principiante</span>
       </div>
       <div class="word" id="word">computadora</div>
       <div class="options" id="options"></div>
+
+      <div id="explanation" class="explanation" style="display:none">
+        <div class="explanation-title">📚 Explicación:</div>
+        <div id="explanationText"></div>
+      </div>
+
+      <button id="nextBtn" class="next-btn">Siguiente palabra →</button>
 
       <div style="margin-top:14px; display:flex; gap:10px; align-items:center">
         <div class="title" style="min-width:68px">Puntos</div>
@@ -270,17 +482,71 @@ body{
 <script>
 /* ======================= DATOS ======================= */
 const PALABRAS = [
-  {texto:"camion", tipo:"aguda"},
-  {texto:"telefono", tipo:"esdrujula"},
-  {texto:"casa", tipo:"grave"},
-  {texto:"corazon", tipo:"aguda"},
-  {texto:"murcielago", tipo:"esdrujula"},
-  {texto:"lapiz", tipo:"aguda"},
-  {texto:"zapato", tipo:"grave"},
-  {texto:"examen", tipo:"grave"},
-  {texto:"arbol", tipo:"grave"},
-  {texto:"computadora", tipo:"grave"},
-  // Puedes agregar más aquí
+  // Nivel principiante (palabras comunes) - 20 palabras
+  {texto:"camion", tipo:"aguda", nivel:"beginner", explicacion: "Aguda: La sílaba tónica es la última (ción). Lleva tilde porque termina en N."},
+  {texto:"telefono", tipo:"esdrujula", nivel:"beginner", explicacion: "Esdrújula: La sílaba tónica es la antepenúltima (té). Todas las esdrújulas llevan tilde."},
+  {texto:"casa", tipo:"grave", nivel:"beginner", explicacion: "Grave: La sílaba tónica es la penúltima (ca). No lleva tilde porque termina en vocal."},
+  {texto:"corazon", tipo:"aguda", nivel:"beginner", explicacion: "Aguda: La sílaba tónica es la última (zón). Lleva tilde porque termina en N."},
+  {texto:"lapiz", tipo:"aguda", nivel:"beginner", explicacion: "Aguda: La sílaba tónica es la última (piz). Lleva tilde porque termina en Z."},
+  {texto:"zapato", tipo:"grave", nivel:"beginner", explicacion: "Grave: La sílaba tónica es la penúltima (pa). No lleva tilde porque termina en vocal."},
+  {texto:"examen", tipo:"grave", nivel:"beginner", explicacion: "Grave: La sílaba tónica es la penúltima (xa). No lleva tilde porque termina en N."},
+  {texto:"arbol", tipo:"grave", nivel:"beginner", explicacion: "Grave: La sílaba tónica es la penúltima (ar). Lleva tilde porque termina en L."},
+  {texto:"computadora", tipo:"grave", nivel:"beginner", explicacion: "Grave: La sílaba tónica es la penúltima (do). No lleva tilde porque termina en vocal."},
+  {texto:"musica", tipo:"grave", nivel:"beginner", explicacion: "Grave: La sílaba tónica es la penúltima (si). Lleva tilde porque termina en vocal."},
+  {texto:"reloj", tipo:"aguda", nivel:"beginner", explicacion: "Aguda: La sílaba tónica es la última (loj). Lleva tilde porque termina en J."},
+  {texto:"lampara", tipo:"grave", nivel:"beginner", explicacion: "Grave: La sílaba tónica es la penúltima (pa). No lleva tilde porque termina en vocal."},
+  {texto:"jamon", tipo:"aguda", nivel:"beginner", explicacion: "Aguda: La sílaba tónica es la última (món). Lleva tilde porque termina en N."},
+  {texto:"plato", tipo:"grave", nivel:"beginner", explicacion: "Grave: La sílaba tónica es la penúltima (pla). No lleva tilde porque termina en vocal."},
+  {texto:"cartel", tipo:"aguda", nivel:"beginner", explicacion: "Aguda: La sílaba tónica es la última (tel). Lleva tilde porque termina en L."},
+  {texto:"mesa", tipo:"grave", nivel:"beginner", explicacion: "Grave: La sílaba tónica es la penúltima (me). No lleva tilde porque termina en vocal."},
+  {texto:"raton", tipo:"aguda", nivel:"beginner", explicacion: "Aguda: La sílaba tónica es la última (tón). Lleva tilde porque termina en N."},
+  {texto:"libro", tipo:"grave", nivel:"beginner", explicacion: "Grave: La sílaba tónica es la penúltima (li). No lleva tilde porque termina en vocal."},
+  {texto:"pared", tipo:"aguda", nivel:"beginner", explicacion: "Aguda: La sílaba tónica es la última (red). Lleva tilde porque termina en D."},
+  {texto:"silla", tipo:"grave", nivel:"beginner", explicacion: "Grave: La sílaba tónica es la penúltima (si). No lleva tilde porque termina en vocal."},
+  
+  // Nivel intermedio - 20 palabras
+  {texto:"albedrio", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (río). Lleva tilde por hiato acentual (í-o)."},
+  {texto:"acentuacion", tipo:"esdrujula", nivel:"intermediate", explicacion: "Esdrújula: La sílaba tónica es la antepenúltima (tua). Todas las esdrújulas llevan tilde."},
+  {texto:"autobus", tipo:"grave", nivel:"intermediate", explicacion: "Grave: La sílaba tónica es la penúltima (to). Lleva tilde porque termina en S."},
+  {texto:"azucar", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (cár). Lleva tilde porque termina en R."},
+  {texto:"biceps", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (ceps). Lleva tilde porque termina en S."},
+  {texto:"caliz", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (líz). Lleva tilde porque termina en Z."},
+  {texto:"caracter", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (tér). Lleva tilde porque termina en R."},
+  {texto:"revolver", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (ver). No lleva tilde porque termina en R, pero es verbo."},
+  {texto:"joven", tipo:"grave", nivel:"intermediate", explicacion: "Grave: La sílaba tónica es la penúltima (jo). No lleva tilde porque termina en N."},
+  {texto:"dificil", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (cil). Lleva tilde porque termina en L."},
+  {texto:"heroe", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (roe). Lleva tilde porque termina en vocal."},
+  {texto:"album", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (bum). Lleva tilde porque termina en M."},
+  {texto:"tiburon", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (rón). Lleva tilde porque termina en N."},
+  {texto:"camaron", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (rón). Lleva tilde porque termina en N."},
+  {texto:"carcel", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (cel). Lleva tilde porque termina en L."},
+  {texto:"orden", tipo:"grave", nivel:"intermediate", explicacion: "Grave: La sílaba tónica es la penúltima (or). No lleva tilde porque termina en N."},
+  {texto:"imagen", tipo:"grave", nivel:"intermediate", explicacion: "Grave: La sílaba tónica es la penúltima (ma). No lleva tilde porque termina en N."},
+  {texto:"jueves", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (ves). Lleva tilde porque termina en S."},
+  {texto:"martes", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (tes). Lleva tilde porque termina en S."},
+  {texto:"viernes", tipo:"aguda", nivel:"intermediate", explicacion: "Aguda: La sílaba tónica es la última (nes). Lleva tilde porque termina en S."},
+  
+  // Nivel avanzado - 20 palabras
+  {texto:"paranoico", tipo:"aguda", nivel:"advanced", explicacion: "Aguda: La sílaba tónica es la última (coi). Lleva tilde por hiato acentual (ói)."},
+  {texto:"prologo", tipo:"grave", nivel:"advanced", explicacion: "Grave: La sílaba tónica es la penúltima (lo). Lleva tilde porque termina en vocal."},
+  {texto:"ortopedia", tipo:"grave", nivel:"advanced", explicacion: "Grave: La sílaba tónica es la penúltima (pe). Lleva tilde por hiato (í-a)."},
+  {texto:"aereo", tipo:"esdrujula", nivel:"advanced", explicacion: "Esdrújula: La sílaba tónica es la antepenúltima (é). Lleva tilde por hiato (a-é-re-o)."},
+  {texto:"paleontologo", tipo:"esdrujula", nivel:"advanced", explicacion: "Esdrújula: La sílaba tónica es la antepenúltima (tó). Todas las esdrújulas llevan tilde."},
+  {texto:"acueducto", tipo:"aguda", nivel:"advanced", explicacion: "Aguda: La sílaba tónica es la última (to). No lleva tilde porque termina en vocal."},
+  {texto:"paralisis", tipo:"aguda", nivel:"advanced", explicacion: "Aguda: La sílaba tónica es la última (sis). Lleva tilde porque termina en S."},
+  {texto:"esteril", tipo:"aguda", nivel:"advanced", explicacion: "Aguda: La sílaba tónica es la última (ril). Lleva tilde porque termina en L."},
+  {texto:"simil", tipo:"aguda", nivel:"advanced", explicacion: "Aguda: La sílaba tónica es la última (mil). Lleva tilde porque termina in L."},
+  {texto:"util", tipo:"aguda", nivel:"advanced", explicacion: "Aguda: La sílaba tónica es la última (til). Lleva tilde porque termina en L."},
+  {texto:"habil", tipo:"aguda", nivel:"advanced", explicacion: "Aguda: La sílaba tónica es la última (bil). Lleva tilde porque termina en L."},
+  {texto:"debiles", tipo:"esdrujula", nivel:"advanced", explicacion: "Esdrújula: La sílaba tónica es la antepenúltima (dé). Todas las esdrújulas llevan tilde."},
+  {texto:"pajaro", tipo:"grave", nivel:"advanced", explicacion: "Grave: La sílaba tónica es la penúltima (ja). No lleva tilde porque termina en vocal."},
+  {texto:"arbitro", tipo:"grave", nivel:"advanced", explicacion: "Grave: La sílaba tónica es la penúltima (bi). No lleva tilde porque termina en vocal."},
+  {texto:"algoritmo", tipo:"grave", nivel:"advanced", explicacion: "Grave: La sílaba tónica es la penúltima (rit). No lleva tilde porque termina en vocal."},
+  {texto:"criterio", tipo:"aguda", nivel:"advanced", explicacion: "Aguda: La sílaba tónica es la última (rio). Lleva tilde por hiato (í-o)."},
+  {texto:"policia", tipo:"aguda", nivel:"advanced", explicacion: "Aguda: La sílaba tónica es la última (cia). Lleva tilde por hiato (í-a)."},
+  {texto:"bacteria", tipo:"grave", nivel:"advanced", explicacion: "Grave: La sílaba tónica es la penúltima (te). Lleva tilde por hiato (é-ri-a)."},
+  {texto:"esceptico", tipo:"grave", nivel:"advanced", explicacion: "Grave: La sílaba tónica es la penúltima (cep). Lleva tilde porque termina en vocal."},
+  {texto:"fantastico", tipo:"grave", nivel:"advanced", explicacion: "Grave: La sílaba tónica es la penúltima (tas). Lleva tilde porque termina en vocal."}
 ];
 
 const TIPOS = ["aguda","grave","esdrujula"];
@@ -298,6 +564,9 @@ let actual = null;
 let timerId = null;
 let timeLeft = TURN_TIME;
 let ronda = 1;
+let nivelSeleccionado = "beginner";
+let modoJuego = "competition"; // "competition" o "practice"
+let numJugadores = 1; // 1 o 2
 
 /* ======================= UI ELEM ======================= */
 const $ = sel => document.querySelector(sel);
@@ -312,13 +581,26 @@ const scoreEl = $("#score"), pbar = $("#pbar");
 const summaryEl = $("#summary");
 const fx = document.getElementById("fx");
 const bgm = document.getElementById("bgm");
+const explanationEl = $("#explanation");
+const explanationTextEl = $("#explanationText");
+const levelIndicatorEl = $("#levelIndicator");
+const nextBtn = $("#nextBtn");
+const p2box = $("#p2box");
 
 /* ======================= HELPERS ======================= */
 function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]] } return arr }
 function pickWord(){
-  if(usadas.length === PALABRAS.length) return null;
-  let c; do{ c = PALABRAS[Math.floor(Math.random()*PALABRAS.length)] }while(usadas.includes(c.texto));
-  usadas.push(c.texto); return c;
+  // Filtrar palabras por nivel seleccionado
+  const palabrasNivel = PALABRAS.filter(p => p.nivel === nivelSeleccionado);
+  
+  if(usadas.length === palabrasNivel.length) return null;
+  let c; 
+  do{ 
+    c = palabrasNivel[Math.floor(Math.random() * palabrasNivel.length)]; 
+  } while(usadas.includes(c.texto));
+  
+  usadas.push(c.texto); 
+  return c;
 }
 
 function setScreen(which){
@@ -339,11 +621,29 @@ function updateHUD(){
   p2name.textContent = players[1].nombre;
   renderHearts(p1hearts, players[0].vidas);
   renderHearts(p2hearts, players[1].vidas);
+  
+  // Ocultar/mostrar segundo jugador según la selección
+  if (numJugadores === 1) {
+    p2box.style.display = "none";
+    scoreEl.textContent = `${players[0].puntos} puntos`;
+  } else {
+    p2box.style.display = "flex";
+    scoreEl.textContent = `${players[0].puntos} – ${players[1].puntos}`;
+  }
+  
   turnEl.textContent = players[turno].nombre;
-  scoreEl.textContent = `${players[0].puntos} – ${players[1].puntos}`;
-  const maxPts = Math.max(1, players[0].puntos + players[1].puntos);
-  const pct = Math.min(100, 50 + (players[0].puntos - players[1].puntos) * 50 / Math.max(1, maxPts));
+  
+  const maxPts = Math.max(1, players[0].puntos + (numJugadores === 2 ? players[1].puntos : 0));
+  const pct = numJugadores === 1 ? 
+    (players[0].puntos / Math.max(1, PALABRAS.filter(p => p.nivel === nivelSeleccionado).length)) * 100 :
+    Math.min(100, 50 + (players[0].puntos - players[1].puntos) * 50 / Math.max(1, maxPts));
+  
   pbar.style.width = `${pct}%`;
+  
+  // Actualizar indicador de nivel
+  levelIndicatorEl.textContent = nivelSeleccionado === "beginner" ? "Principiante" : 
+                                nivelSeleccionado === "intermediate" ? "Intermedio" : "Avanzado";
+  levelIndicatorEl.className = "level-badge " + nivelSeleccionado;
 }
 
 function renderWord(){
@@ -358,9 +658,18 @@ function renderWord(){
     optionsEl.appendChild(b);
   });
   msgEl.textContent = "";
+  explanationEl.style.display = "none";
+  nextBtn.classList.remove("show");
 }
 
 function startTimer(){
+  // En modo práctica, no hay temporizador
+  if (modoJuego === "practice") {
+    timerEl.textContent = "∞";
+    timerEl.style.background = "conic-gradient(var(--primary) 360deg, #233 0)";
+    return;
+  }
+  
   stopTimer();
   timeLeft = TURN_TIME; drawTimer();
   timerId = setInterval(()=>{
@@ -379,13 +688,21 @@ function drawTimer(){
 }
 
 function nextTurn(){
-  // ¿alguien sin vidas?
-  if(players[0].vidas<=0 || players[1].vidas<=0){ endGame(); return; }
+  // En modo práctica, no hay vidas
+  if (modoJuego === "competition") {
+    // ¿alguien sin vidas?
+    if(players[0].vidas<=0 || (numJugadores === 2 && players[1].vidas<=0)){ endGame(); return; }
+  }
+  
   actual = pickWord();
   if(!actual){ endGame(); return; }
   roundEl.textContent = ronda++;
   countEl.textContent = usadas.length;
-  totalEl.textContent = PALABRAS.length;
+  
+  // Mostrar el total de palabras para el nivel seleccionado
+  const palabrasNivel = PALABRAS.filter(p => p.nivel === nivelSeleccionado);
+  totalEl.textContent = palabrasNivel.length;
+  
   updateHUD();
   renderWord();
   startTimer();
@@ -411,77 +728,111 @@ function answer(chosen, btn){
   });
   if(!correct) btn && btn.classList.add("wrong");
 
+  // Mostrar explicación
+  explanationTextEl.textContent = actual.explicacion;
+  explanationEl.style.display = "block";
+
   if(correct){
     players[turno].puntos++;
     msgEl.textContent = "✅ ¡Correcto!";
     flash(msgEl, "ok");
     beep(true);
   }else{
-    players[turno].vidas--;
+    if (modoJuego === "competition") {
+      players[turno].vidas--;
+    }
     msgEl.textContent = "❌ Incorrecto";
     flash(msgEl, "bad");
     beep(false);
   }
 
   updateHUD();
-
-  setTimeout(()=>{
-    turno = (turno+1)%2;
-    nextTurn();
-  }, 900);
+  
+  // Mostrar botón para continuar
+  nextBtn.classList.add("show");
 }
 
 function timeOut(){
-  // No respuesta: pierde vida
-  players[turno].vidas--;
+  // No respuesta: pierde vida (solo en modo competencia)
+  if (modoJuego === "competition") {
+    players[turno].vidas--;
+  }
   updateHUD();
   msgEl.textContent = "⏳ Tiempo agotado";
   flash(msgEl, "bad");
   beep(false);
-  // Mostrar correcta
+  
+  // Mostrar correcta y explicación
   [...optionsEl.children].forEach(b=>{
     const is = b.textContent.toLowerCase() === actual.tipo;
     if(is) b.classList.add("correct");
     b.disabled = true;
   });
-  setTimeout(()=>{
-    turno = (turno+1)%2;
-    nextTurn();
-  }, 900);
+  
+  explanationTextEl.textContent = actual.explicacion;
+  explanationEl.style.display = "block";
+  
+  // Mostrar botón para continuar
+  nextBtn.classList.add("show");
 }
 
 function endGame(){
   stopTimer();
   setScreen(resScr);
   const [a,b] = players;
-  const ganador = a.puntos===b.puntos ? "🤝 ¡Empate!" : (a.puntos>b.puntos?a.nombre:b.nombre);
-  summaryEl.innerHTML = `
-    <div style="margin-bottom:10px; font-size:18px">${ganador}</div>
-    <div class="row" style="justify-content:center">
-      <div class="card" style="min-width:220px">
-        <div class="title">Marcador</div>
-        <div style="font-weight:800; font-size:22px; margin-top:6px">${a.nombre}: ${a.puntos} • ${b.nombre}: ${b.puntos}</div>
+  
+  let ganador = "";
+  if (numJugadores === 1) {
+    ganador = "¡Juego terminado!";
+    summaryEl.innerHTML = `
+      <div style="margin-bottom:10px; font-size:18px">${ganador}</div>
+      <div class="row" style="justify-content:center">
+        <div class="card" style="min-width:220px">
+          <div class="title">Puntuación final</div>
+          <div style="font-weight:800; font-size:22px; margin-top:6px">${a.nombre}: ${a.puntos} puntos</div>
+        </div>
+        <div class="card" style="min-width:220px">
+          <div class="title">Palabras jugadas</div>
+          <div style="font-weight:800; font-size:22px; margin-top:6px">${usadas.length}/${PALABRAS.filter(p => p.nivel === nivelSeleccionado).length}</div>
+        </div>
       </div>
-      <div class="card" style="min-width:220px">
-        <div class="title">Palabras jugadas</div>
-        <div style="font-weight:800; font-size:22px; margin-top:6px">${usadas.length}/${PALABRAS.length}</div>
+    `;
+  } else {
+    ganador = a.puntos===b.puntos ? "🤝 ¡Empate!" : (a.puntos>b.puntos?a.nombre:b.nombre);
+    summaryEl.innerHTML = `
+      <div style="margin-bottom:10px; font-size:18px">${ganador}</div>
+      <div class="row" style="justify-content:center">
+        <div class="card" style="min-width:220px">
+          <div class="title">Marcador</div>
+          <div style="font-weight:800; font-size:22px; margin-top:6px">${a.nombre}: ${a.puntos} • ${b.nombre}: ${b.puntos}</div>
+        </div>
+        <div class="card" style="min-width:220px">
+          <div class="title">Palabras jugadas</div>
+          <div style="font-weight:800; font-size:22px; margin-top:6px">${usadas.length}/${PALABRAS.filter(p => p.nivel === nivelSeleccionado).length}</div>
+        </div>
       </div>
-    </div>
-  `;
-  if(a.puntos!==b.puntos) confetti();
+    `;
+    if(a.puntos!==b.puntos) confetti();
+  }
 }
 
 /* ====== Inicio / Reinicio ====== */
 function startGame(){
   // Nombres
   const n1 = prompt("Nombre del Jugador 1:") || "Jugador 1";
-  const n2 = prompt("Nombre del Jugador 2:") || "Jugador 2";
+  const n2 = numJugadores === 2 ? (prompt("Nombre del Jugador 2:") || "Jugador 2") : "Práctica";
+  
   players = [
     { nombre:n1, vidas:MAX_LIVES, puntos:0 },
-    { nombre:n2, vidas:MAX_LIVES, puntos:0 },
+    { nombre:n2, vidas:modoJuego === "practice" ? 999 : MAX_LIVES, puntos:0 },
   ];
+  
   turno = 0; usadas = []; ronda = 1;
-  totalEl.textContent = PALABRAS.length;
+  
+  // Mostrar el total de palabras para el nivel seleccionado
+  const palabrasNivel = PALABRAS.filter(p => p.nivel === nivelSeleccionado);
+  totalEl.textContent = palabrasNivel.length;
+  
   updateHUD();
   actual = pickWord();
   setScreen(gameScr);
@@ -497,6 +848,44 @@ function resetToMenu(){
   stopTimer();
   setScreen(menuScr);
 }
+
+// Configuración de botones de nivel
+document.querySelectorAll('.btn-level').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.btn-level').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    nivelSeleccionado = btn.dataset.level;
+  });
+});
+
+// Configuración de modo de juego
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    modoJuego = btn.dataset.mode;
+  });
+});
+
+// Configuración de número de jugadores
+document.querySelectorAll('.player-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.player-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    numJugadores = parseInt(btn.dataset.players);
+  });
+});
+
+// Botón siguiente
+nextBtn.addEventListener('click', () => {
+  if (numJugadores === 1) {
+    // En modo un jugador, no cambia el turno
+    nextTurn();
+  } else {
+    turno = (turno+1)%2;
+    nextTurn();
+  }
+});
 
 document.getElementById("startBtn").onclick = startGame;
 document.getElementById("againBtn").onclick = startGame;
@@ -514,6 +903,11 @@ window.addEventListener("keydown", (e)=>{
   if(k==="a") answer("aguda");
   if(k==="g") answer("grave");
   if(k==="e") answer("esdrujula");
+  if(k===" " || k==="enter") {
+    if(nextBtn.classList.contains("show")) {
+      nextBtn.click();
+    }
+  }
 });
 
 /* ====== Beeps sin archivos (WebAudio) ====== */
@@ -525,7 +919,7 @@ function beep(ok=true){
     const g = audioCtx.createGain();
     o.type = "square";
     o.frequency.value = ok ? 880 : 220;
-    g.gain.value = 0.06;
+  g.gain.value = 0.06;
     o.connect(g); g.connect(audioCtx.destination);
     o.start();
     setTimeout(()=>{ o.stop(); }, ok?120:160);
